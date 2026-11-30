@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
@@ -7,6 +8,8 @@ import {
   FaEye,
   FaEyeSlash,
 } from "react-icons/fa";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const Register = () => {
   const navigate = useNavigate();
@@ -19,28 +22,33 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+      alert("Please fill in all fields");
+      return;
+    }
+
     if (password !== confirmPassword) {
       alert("Passwords do not match");
       return;
     }
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/signup",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            password,
-          }),
-        }
-      );
+      setLoading(true);
+
+      const response = await fetch(`${API_BASE_URL}/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
 
       const data = await response.json();
 
@@ -48,11 +56,13 @@ const Register = () => {
         alert("Account Created Successfully!");
         navigate("/");
       } else {
-        alert(data.message);
+        alert(data.message || "Registration failed");
       }
     } catch (error) {
-      console.error(error);
-      alert("Backend Connection Failed");
+      console.error("Registration error:", error);
+      alert("Backend Connection Failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,6 +83,7 @@ const Register = () => {
           Create your account
         </p>
 
+        {/* Full Name */}
         <div className="mb-4">
           <label className="text-white">Full Name</label>
 
@@ -89,6 +100,7 @@ const Register = () => {
           </div>
         </div>
 
+        {/* Email */}
         <div className="mb-4">
           <label className="text-white">Email</label>
 
@@ -105,6 +117,7 @@ const Register = () => {
           </div>
         </div>
 
+        {/* Password */}
         <div className="mb-4">
           <label className="text-white">Password</label>
 
@@ -121,20 +134,15 @@ const Register = () => {
 
             <button
               type="button"
-              onClick={() =>
-                setShowPassword(!showPassword)
-              }
+              onClick={() => setShowPassword(!showPassword)}
               className="absolute right-4 top-4 text-white"
             >
-              {showPassword ? (
-                <FaEyeSlash />
-              ) : (
-                <FaEye />
-              )}
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
             </button>
           </div>
         </div>
 
+        {/* Confirm Password */}
         <div className="mb-6">
           <label className="text-white">
             Confirm Password
@@ -144,54 +152,42 @@ const Register = () => {
             <FaLock className="absolute left-4 top-4 text-gray-300" />
 
             <input
-              type={
-                showConfirmPassword
-                  ? "text"
-                  : "password"
-              }
+              type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm Password"
               value={confirmPassword}
-              onChange={(e) =>
-                setConfirmPassword(e.target.value)
-              }
+              onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full bg-white/10 border border-white/20 text-white placeholder-gray-300 rounded-xl pl-12 py-3"
             />
 
             <button
               type="button"
               onClick={() =>
-                setShowConfirmPassword(
-                  !showConfirmPassword
-                )
+                setShowConfirmPassword(!showConfirmPassword)
               }
               className="absolute right-4 top-4 text-white"
             >
-              {showConfirmPassword ? (
-                <FaEyeSlash />
-              ) : (
-                <FaEye />
-              )}
+              {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
             </button>
           </div>
         </div>
 
+        {/* Register Button */}
         <button
           onClick={handleRegister}
-          className="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-3 rounded-xl font-semibold"
+          disabled={loading}
+          className="w-full bg-cyan-500 hover:bg-cyan-600 disabled:opacity-60 text-white py-3 rounded-xl font-semibold"
         >
-          Create Account
+          {loading ? "Creating Account..." : "Create Account"}
         </button>
 
         <p className="text-center mt-5 text-gray-300">
           Already have an account?
 
-          <Link
-            to="/"
-            className="text-cyan-400 ml-2"
-          >
+          <Link to="/" className="text-cyan-400 ml-2">
             Login
           </Link>
         </p>
+
       </div>
     </div>
   );
