@@ -1,39 +1,29 @@
-from fastapi import FastAPI, UploadFile, File
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from database import users_collection, interviews_collection
-import os
-import shutil
-import traceback
-import whisper
-
-# ---------------------------------
-# FFmpeg Path
-# ---------------------------------
-
-os.environ["PATH"] += os.pathsep + r"C:\ffmpeg-2026-05-21-git-0857141823-essentials_build\ffmpeg-2026-05-21-git-0857141823-essentials_build\bin"
 
 # ---------------------------------
 # FastAPI App
 # ---------------------------------
 
-app = FastAPI()
+app = FastAPI(
+    title="AI Interview Preparation Platform",
+    version="1.0.0"
+)
+
+# ---------------------------------
+# CORS Configuration
+# ---------------------------------
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# ---------------------------------
-# Load Whisper
-# ---------------------------------
-
-print("Loading Whisper model...")
-model = whisper.load_model("base")
-print("Whisper model loaded successfully!")
 
 # ---------------------------------
 # Models
@@ -51,16 +41,12 @@ class LoginUser(BaseModel):
 
 
 class InterviewResult(BaseModel):
-
     email: str
     interviewType: str
-
     technicalScore: int
     communicationScore: int
     confidenceScore: int
-
     feedback: str
-
     answers: list = []
 
 
@@ -71,7 +57,8 @@ class InterviewResult(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "Backend Running Successfully"
+        "success": True,
+        "message": "AI Interview Backend Running Successfully"
     }
 
 
@@ -81,13 +68,13 @@ def home():
 
 @app.get("/test-db")
 def test_db():
-
     users_collection.insert_one({
         "name": "Test User"
     })
 
     return {
-        "message": "MongoDB Connected"
+        "success": True,
+        "message": "MongoDB Connected Successfully"
     }
 
 
@@ -97,13 +84,10 @@ def test_db():
 
 @app.get("/users")
 def get_users():
-
     users = []
 
     for user in users_collection.find():
-
         user["_id"] = str(user["_id"])
-
         users.append(user)
 
     return users
@@ -121,7 +105,6 @@ def signup(user: User):
     )
 
     if existing_user:
-
         return {
             "success": False,
             "message": "Email already exists"
@@ -152,7 +135,6 @@ def login(user: LoginUser):
     })
 
     if existing_user:
-
         return {
             "success": True,
             "name": existing_user["name"],
@@ -173,24 +155,20 @@ def login(user: LoginUser):
 def save_result(result: InterviewResult):
 
     interviews_collection.insert_one({
-
         "email": result.email,
         "interviewType": result.interviewType,
-
         "technicalScore": result.technicalScore,
         "communicationScore": result.communicationScore,
         "confidenceScore": result.confidenceScore,
-
         "feedback": result.feedback,
-
         "answers": result.answers
-
     })
 
     return {
         "success": True,
-        "message": "Interview Saved"
+        "message": "Interview Saved Successfully"
     }
+
 
 # ---------------------------------
 # Get Interview History
@@ -207,39 +185,3 @@ def get_results(email: str):
     )
 
     return results
-
-
-# ---------------------------------
-# Speech To Text
-# ---------------------------------
-
-@app.post("/transcribe")
-async def transcribe_audio(file: UploadFile = File(...)):
-
-    try:
-
-        print("Audio file received")
-
-        with open("audio.wav", "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-
-        print("Audio saved successfully")
-
-        result = model.transcribe(
-            "audio.wav",
-            language="en"
-        )
-
-        print("Transcript:", result["text"])
-
-        return {
-            "transcript": result["text"]
-        }
-
-    except Exception as e:
-
-        traceback.print_exc()
-
-        return {
-            "transcript": f"Error: {str(e)}"
-        }
