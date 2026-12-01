@@ -43,13 +43,11 @@ class LoginUser(BaseModel):
 class InterviewResult(BaseModel):
     email: str
     interviewType: str
-    technicalScore: int
-    communicationScore: int
-    confidenceScore: int
+    technicalScore: float
+    communicationScore: float
+    confidenceScore: float
     feedback: str
     answers: list = []
-
-
 # ---------------------------------
 # Home
 # ---------------------------------

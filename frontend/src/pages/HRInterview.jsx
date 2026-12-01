@@ -153,33 +153,30 @@ const HRInterview = () => {
       );
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/save-result`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              email: currentUser?.email,
-              interviewType: "HR",
-              technicalScore,
-              communicationScore,
-              confidenceScore,
-              feedback,
-              answers: updatedAnswers,
-            }),
-          }
-        );
+        const response = await fetch(`${API_BASE_URL}/save-result`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    email: currentUser?.email,
+    interviewType: "HR",
+    technicalScore,
+    communicationScore,
+    confidenceScore,
+    feedback,
+    answers: updatedAnswers,
+  }),
+});
 
-        const responseText = await response.text();
+const data = await response.json();
 
-        console.log("Save result status:", response.status);
-        console.log("Save result response:", responseText);
+console.log("Save result status:", response.status);
+console.log("Save result response:", data);
 
-      if (!response.ok) {
-          throw new Error(responseText || "Failed to save interview result");
-      }
+if (!response.ok) {
+  throw new Error(JSON.stringify(data));
+}
 
       } catch (error) {
         console.error("Save result error:", error);
