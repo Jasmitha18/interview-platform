@@ -172,9 +172,14 @@ const HRInterview = () => {
           }
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to save interview result");
-        }
+        const responseText = await response.text();
+
+        console.log("Save result status:", response.status);
+        console.log("Save result response:", responseText);
+
+      if (!response.ok) {
+          throw new Error(responseText || "Failed to save interview result");
+      }
 
       } catch (error) {
         console.error("Save result error:", error);
